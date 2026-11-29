@@ -54,17 +54,17 @@ Checkpoints are the Week 6–9 portfolio submissions.
 - [x] **M0.5** GitHub Actions deploy to Pages
 - [x] **M0.6** Push the repo and confirm the Pages URL loads
 
-### M1 · Local-first app. Due Sun Nov 22 (Week 7 checkpoint)
+### M1 · Local-first app. Was due Sun Nov 22 (Week 7). M1.1–M1.4 done Nov 28; M1.5–M1.6 by Wed Dec 2
 - [x] **M1.1** IndexedDB store (`src/store/`): workouts table + outbox table, with tests using `fake-indexeddb`
-- [ ] **M1.2** Port the Today view (start workout, add exercise, add/remove set, prefill, PR badge)
-- [ ] **M1.3** Port History + Lifts views
-- [ ] **M1.4** Import a `trailhead.v1` export; export a backup. Test it against `coach/sample-export.json` from the old repo
+- [x] **M1.2** Port the Today view (start workout, add exercise, add/remove set, prefill, PR badge)
+- [x] **M1.3** Port History + Lifts views
+- [x] **M1.4** Import a `trailhead.v1` export; export a backup. Test it against `coach/sample-export.json` from the old repo
 - [ ] **M1.5** PWA: manifest, icons, service worker. It opens in airplane mode on my phone
 - [ ] **M1.6** Move my real data over and use it at the gym for the rest of the week
 
 **Done means:** I log a real workout with the phone in airplane mode and nothing is lost.
 
-### M2 · Accounts + sync. Due Sun Nov 29 (Week 8 checkpoint, Thanksgiving week, so it's kept small)
+### M2 · Accounts + sync. Was due Sun Nov 29 (Week 8). Now due Sun Dec 6 (Week 9 checkpoint)
 - [ ] **M2.1** Create the Supabase project, apply the migration, put keys in `.env`
 - [ ] **M2.2** Email-link sign in / sign out; app still works signed out (local only)
 - [ ] **M2.3** Sync engine (`src/sync/`): push the outbox, pull rows newer than the last sync, merge by LWW. Pure merge function, heavily tested
@@ -73,11 +73,11 @@ Checkpoints are the Week 6–9 portfolio submissions.
 
 **Done means:** log offline on my phone, reconnect, and the workout shows up on my laptop.
 
-### M3 · Coach + friends + real users. Due Sun Dec 6 (Week 9 checkpoint)
+### M3 · Coach + real users. Was due Sun Dec 6. Now: demo-ready Mon Dec 7, rest by Dec 13
 - [ ] **M3.1** Move `facts` + `check` from `trailhead-gym-log/coach/` into `src/core/coach/` (shared by app tests and the edge function)
 - [ ] **M3.2** Edge function `coach`: load the user's week → facts → Claude API (JSON output) → check → retry once → save to `coach_reviews`. 1 per user per week
 - [ ] **M3.3** Coach screen in the app
-- [ ] **M3.4** Friends: invite by email, accept, PR feed (a SQL function that returns only PR sets, not whole workouts)
+- [ ] ~~**M3.4** Friends: invite by email, accept, PR feed~~ **Cut Nov 28** (first in the cut order; moved to Later)
 - [ ] **M3.5** Get 2–3 gym friends using it. Write down what they say in LOG.md and fix the worst issue
 - [ ] **M3.6** Show-and-tell demo script
 
@@ -89,10 +89,25 @@ Checkpoints are the Week 6–9 portfolio submissions.
 - [ ] **M4.3** Final portfolio card: title, links, reflection
 
 ## Later (not this quarter unless everything above is done)
+- Friends + PR feed (was M3.4; the `friendships` table stays in the schema)
 - Charts of est. 1RM over time
 - Routines / templates
 - Plate calculator
 - Rest timer
+
+## Schedule change (Nov 28)
+
+No work landed Nov 16–27, so M1 slipped a week and pushed everything after it. Following the cut order under Risks:
+
+| Milestone | Original | Now |
+|---|---|---|
+| M1.1–M1.4 local app | Nov 22 | done Nov 28 |
+| M1.5–M1.6 PWA + real use | Nov 22 | Wed Dec 2 |
+| M2 accounts + sync | Nov 29 | Sun Dec 6 (Week 9) |
+| M3 coach + real users | Dec 6 | coach demo-ready Dec 7; friends using it by Dec 13 |
+| M3.4 friends feed | Dec 6 | **cut** (Later) |
+
+Offline logging + sync stays the moonshot. If M2 slips again, the coach (M3.1–M3.3) is cut next and show and tell demos offline + sync only.
 
 ## Risks
 - **Sync bugs lose data.** Merge logic is a pure function with tests before it touches the network. Tombstones, never hard deletes. Export backup stays available.
