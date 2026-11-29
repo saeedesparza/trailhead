@@ -55,7 +55,7 @@ Checkpoints are the Week 6–9 portfolio submissions.
 - [x] **M0.6** Push the repo and confirm the Pages URL loads
 
 ### M1 · Local-first app. Due Sun Nov 22 (Week 7 checkpoint)
-- [ ] **M1.1** IndexedDB store (`src/store/`): workouts table + outbox table, with tests using `fake-indexeddb`
+- [x] **M1.1** IndexedDB store (`src/store/`): workouts table + outbox table, with tests using `fake-indexeddb`
 - [ ] **M1.2** Port the Today view (start workout, add exercise, add/remove set, prefill, PR badge)
 - [ ] **M1.3** Port History + Lifts views
 - [ ] **M1.4** Import a `trailhead.v1` export; export a backup. Test it against `coach/sample-export.json` from the old repo
