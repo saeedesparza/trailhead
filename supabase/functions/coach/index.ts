@@ -54,6 +54,9 @@ const ask: Ask = async (system, user) => {
 function modelErrorMessage(err: unknown): string {
   if (err instanceof Anthropic.RateLimitError) return 'The coach is busy right now. Try again in a minute.';
   if (err instanceof Anthropic.AuthenticationError) return 'The coach is not set up (bad API key).';
+  if (err instanceof Anthropic.BadRequestError && /credit balance/i.test(err.message)) {
+    return "The coach's Claude API account is out of credits, so no review was made. (Owner: add credits in the Anthropic Console.)";
+  }
   if (err instanceof Anthropic.APIConnectionError) return "Couldn't reach the model. Try again.";
   if (err instanceof Anthropic.APIError) return `The model call failed (${err.status ?? 'error'}). Try again later.`;
   return err instanceof Error ? err.message : String(err);

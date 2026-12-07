@@ -128,17 +128,23 @@ describe.skipIf(!LIVE)('live Supabase', () => {
     expect(body).toMatchObject({ error: 'nodata' });
   });
 
-  it('coach function: with a workout this week it gets as far as the model call', async () => {
+  it('coach function: a real review for this week, checked by code and saved', async () => {
     const today = new Date().toISOString().slice(0, 10);
     const r = await a.client.functions.invoke('coach', { body: { tzOffsetMinutes: 0, today } });
-    if (r.error) {
-      const body = await (r.error as { context?: Response }).context?.json();
-      console.log('coach said:', body);
-      // Before ANTHROPIC_API_KEY is set this is a clean 502 from the model step, nothing saved.
-      expect(body.error).toBe('model');
-    } else {
-      console.log('coach review:', JSON.stringify(r.data).slice(0, 400));
-      expect(r.data.review.review.review.lifts[0].name).toBe('Bench Press');
-    }
+    const errBody = r.error ? await (r.error as { context?: Response }).context?.json() : null;
+    expect(errBody, `coach failed: ${JSON.stringify(errBody)}`).toBeNull();
+    const saved = r.data.review;
+    console.log('coach review:', JSON.stringify(saved.review.review, null, 2));
+    expect(saved.review.model).toBe('claude-haiku-5-5');
+    expect(saved.review.review.lifts.map((l: { name: string }) => l.name)).toEqual(['Bench Press']);
+    expect(saved.review.review.lifts[0].target.weight).toBeLessThanOrEqual(saved.review.facts.lifts[0].maxNextWeight);
+    // Saved, readable by the owner only.
+    expect((await a.client.from('coach_reviews').select('id')).data).toHaveLength(1);
+    expect((await b.client.from('coach_reviews').select('id')).data).toEqual([]);
+    // One per week: asking again returns the existing review with 429.
+    const again = await a.client.functions.invoke('coach', { body: { tzOffsetMinutes: 0, today } });
+    const againBody = await (again.error as { context?: Response }).context?.json();
+    expect(againBody).toMatchObject({ error: 'cooldown' });
+    expect(againBody.review.id).toBe(saved.id);
   });
 });
