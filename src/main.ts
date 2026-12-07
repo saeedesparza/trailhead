@@ -415,13 +415,17 @@ function startAccount(s: Store): void {
 function registerServiceWorker(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   const prompt = document.getElementById('update')!;
+  // Reload only when the person tapped "Reload". The first install also fires controllerchange
+  // (clients.claim), and reloading then would yank a first-time visitor mid-sign-up.
+  let updateRequested = false;
   document.getElementById('update-reload')!.addEventListener('click', () => {
+    updateRequested = true;
     flushNotes();
     void navigator.serviceWorker.getRegistration().then((reg) => reg?.waiting?.postMessage('SKIP_WAITING'));
   });
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloading) return;
+    if (!updateRequested || reloading) return;
     reloading = true;
     // Let any pending save finish before the page goes away.
     void saveChain.finally(() => window.location.reload());

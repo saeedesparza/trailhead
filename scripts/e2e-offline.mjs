@@ -51,7 +51,10 @@ try {
   await page.goto(URL);
   await page.waitForSelector('button[data-action="start"]');
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.reload(); // now controlled by the service worker
+  // The first install claims the page (controllerchange). That must NOT reload it.
+  await page.evaluate(() => (window.__marker = 'still-here'));
+  await page.waitForTimeout(1500);
+  check((await page.evaluate(() => window.__marker)) === 'still-here', 'first visit is not reloaded when the service worker takes over');
   check(await page.evaluate(() => !!navigator.serviceWorker.controller), 'service worker controls the page');
 
   const cdp = await context.newCDPSession(page);
