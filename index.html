@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1f2a24">
   <title>Trailhead</title>
-  <link rel="icon" href="data:,">
+  <meta name="description" content="Offline-first workout log with a weekly coach.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Trailhead">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -13,7 +20,12 @@
 <body>
   <header class="top">
     <h1>Trailhead</h1>
+    <button id="sync-status" class="sync-status" type="button" hidden></button>
   </header>
+
+  <p id="update" class="update" role="status" hidden>
+    A new version of Trailhead is ready. <button id="update-reload" class="btn small" type="button">Reload</button>
+  </p>
 
   <p id="banner" class="banner" role="alert" hidden></p>
   <main id="view" aria-live="polite"></main>
@@ -22,6 +34,7 @@
     <button data-tab="today" class="active">Today</button>
     <button data-tab="history">History</button>
     <button data-tab="lifts">Lifts</button>
+    <button data-tab="coach">Coach</button>
     <button data-tab="data">Data</button>
   </nav>
 
