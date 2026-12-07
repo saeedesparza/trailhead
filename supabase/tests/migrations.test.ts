@@ -74,8 +74,9 @@ describe('migrations', () => {
     await as(db, ME, () => push(db, [row('a', '2026-12-01T18:00:00.000Z')]));
     await as(db, ME, () => push(db, [row('a', '2026-12-01T18:05:00.000Z', { deleted: true })]));
     expect((await as(db, ME, () => mine(db)))[0]!.deleted).toBe(true);
-    await as(db, ME, () => db.query(`delete from public.workouts where id = 'a'`));
-    expect(await as(db, ME, () => mine(db))).toHaveLength(1); // RLS: no delete policy, so 0 rows deleted
+    // No DELETE grant at all (and no delete policy), so even the owner is refused.
+    await expect(as(db, ME, () => db.query(`delete from public.workouts where id = 'a'`))).rejects.toThrow(/permission denied/);
+    expect(await as(db, ME, () => mine(db))).toHaveLength(1);
   });
 
   it('synced_at is set by the server on every write and moves forward', async () => {
@@ -105,8 +106,8 @@ describe('RLS: another account cannot touch my workouts', () => {
   });
 
   it('cannot read them', async () => {
-    expect(await as(db, THEM, () => mine(db))).toEqual([]);
-    expect(await as(db, null, () => mine(db))).toEqual([]);
+    expect(await as(db, THEM, () => mine(db))).toEqual([]); // RLS hides the rows
+    await expect(as(db, null, () => mine(db))).rejects.toThrow(/permission denied/); // anon has no grant at all
   });
 
   it('cannot update them, even with a newer timestamp', async () => {
@@ -142,6 +143,6 @@ describe('RLS: another account cannot touch my workouts', () => {
     expect((await as(db, ME, () => db.query('select * from public.coach_reviews'))).rows).toHaveLength(1);
     await expect(
       as(db, ME, () => db.query(`insert into public.coach_reviews (user_id, week_end, review) values ($1, '2026-12-07', '{}')`, [ME])),
-    ).rejects.toThrow(/row-level security/);
+    ).rejects.toThrow(/permission denied/); // users only have SELECT on reviews
   });
 });

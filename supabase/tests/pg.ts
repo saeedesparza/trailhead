@@ -1,6 +1,6 @@
 // Test helper: runs our migrations on a real Postgres (PGlite, in-process WASM) with a small
 // stand-in for what Supabase provides: the auth schema, auth.uid(), and the anon /
-// authenticated / service_role roles with Supabase's default grants.
+// authenticated / service_role roles (with no automatic table grants, like current projects).
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,9 +20,8 @@ const SUPABASE_STANDIN = `
   grant usage on schema public to anon, authenticated, service_role;
   grant usage on schema auth to anon, authenticated, service_role;
   grant execute on function auth.uid() to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-  alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+  -- No default table grants: current Supabase projects don't auto-expose new tables, so the
+  -- migrations must grant access themselves (0003). The live project caught this.
 `;
 
 export async function freshDb(): Promise<PGlite> {
