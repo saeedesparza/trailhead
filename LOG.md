@@ -67,3 +67,36 @@ No commits Nov 16–27. M1 was due Nov 22 and hadn't started. Re-dated M1–M3 i
 - **Not verified yet:** on my actual phone. That's M1.5/M1.6.
 
 **Next:** M1.5 PWA (manifest, icons, service worker, airplane-mode test on my phone), then M1.6.
+
+## 2026-12-06 · Week 9 push: M1.5, M2 (accounts + sync), M3.1–M3.3 (coach)
+
+Nothing had landed since Nov 28, and M1.5 (Dec 2) and M2 (Dec 6) hadn't started. Built them in one long session with Claude Code, plus the coach, so there's something real to show on Dec 7.
+
+**Built**
+- **M1.5 PWA.** `public/manifest.webmanifest`, icons drawn by `scripts/make-icons.mjs` (no image libraries), and a service worker generated at build time (`src/sw/template.js` + a Vite plugin) that precaches every built file under one content-hashed version. Same-origin requests are cache-first, so the app opens with no network. A new version waits for a "Reload" tap so an open workout is never swapped out mid-set.
+- **M2 server** (`0002_sync.sql`): the key became `(user_id, id)` (old Gym Log ids are short timestamps and could collide between people); a server-set `synced_at` that devices pull by; `push_workouts()` does last-write-wins **on the server** and returns rows where the server copy won.
+- **M2 client:** `src/core/sync.ts` (pure rules), `Store.applyRemote` (never overwrites an edit made during a sync), `src/sync/engine.ts` (push → ack exact versions → pull pages), `src/sync/account.ts` (session, which account owns the device's data, when to sync, status), `src/sync/supabase.ts` (the only file that talks to Supabase, lazy-loaded). Header sync pill; Account panel on the Data tab.
+- **M3.1** `src/core/coach/{facts,check,run}.ts`, ported from Artifact 3. **M3.2** `supabase/functions/coach` (Claude Haiku 5.5, structured JSON output, checked, retry once, 1 per week, saved by the service role). **M3.3** Coach tab, with the last review cached for offline.
+- **M3.6** `DEMO.md`.
+
+**Changed from the plan, and why**
+- **Email + password instead of email links.** Supabase's built-in email only delivers to project members, so gym friends would never get a link. Email confirmation is off for the same reason.
+- **Pull by server time, not `updated_at`.** Pulling "rows with updated_at after my cursor" misses an edit made offline yesterday and pushed today (its updated_at is older than the cursor). `synced_at` is set by a trigger on every write.
+- **The server enforces LWW.** A plain upsert would let a stale device overwrite a newer edit.
+- **Facts take a timezone.** Artifact 3 ran on my laptop; the edge function runs in UTC, so a 9pm Seattle workout would have landed on the next day.
+- **Sign out wipes the device.** Otherwise the next person to sign in on that browser would upload my workouts into their account.
+
+**Bugs caught before they shipped**
+1. Pull paging by `synced_at > last` dropped rows when many share a timestamp (a big upload): 1054 of 1203 arrived. Fixed with a `(synced_at, id)` keyset.
+2. The service worker missed its own JS offline: module scripts are fetched in CORS mode and the `Vary` header made `cache.match` fail. Fixed with `ignoreVary` (safe: the cache is versioned).
+3. The live project doesn't auto-grant new tables to the API roles, so everything was "permission denied". My PGlite stand-in had assumed the old default. Added `0003_grants.sql` (minimal: no DELETE on workouts, nothing for anon, reviews read-only for users) and made the stand-in match, so 19 local tests now fail without it.
+4. First-time visitors were reloaded about a second in: the service worker's first `clients.claim()` fires `controllerchange`, which the update handler treated as "new version". Now it reloads only after a Reload tap.
+
+**Verified**
+- `npm test`: 69 pass. Migrations and RLS run on real Postgres (PGlite) with a Supabase auth stand-in; the sync engine runs two "devices" (fake-indexeddb) through those real migrations: offline then reconnect, both devices editing the same workout, an edit typed during a push, a laptop with a slow clock, 1203-workout paging, two accounts never mixing. The coach port gives the same facts/statuses as Artifact 3 on the sample export, plus timezone and retry-loop tests with fake model replies.
+- `scripts/e2e-offline.mjs` (Chromium, phone viewport): 14/14. Chrome reports it installable; with the network cut **and the server stopped** it opens, logs a workout, survives reloads, and queues it for sync.
+- **Live** (`src/sync/live.test.ts`, LIVE=1): 8/8 against the real project. Sign-up, the real sync engine phone → server → laptop, **M2.5**: a second account can't read, overwrite, insert as me, or delete; signed-out requests are refused; the coach function rejects signed-out calls and reaches the model step with a real workout.
+- **Live browsers** (`scripts/e2e-live.mjs` against https://saeedesparza.github.io/trailhead/): 11/11. Sign up on the "phone" (pre-account workout uploads), sign in on the "laptop" and see it, go offline and log, reconnect, it appears on the laptop, a delete on the laptop disappears from the phone, sign out wipes the phone, signing back in restores it. Throwaway accounts are deleted after every run.
+- **Not verified yet:** the coach end to end (waiting on the Anthropic API key), on my actual phone in airplane mode (M1.6), and real friends using it (M3.5).
+
+**Known trade-off:** each sync re-reads the last 2 minutes before its cursor, to cover writes that commit out of order. After a big import that re-reads the import until the next workout moves the cursor past it. It's harmless and costs a few hundred KB at most.

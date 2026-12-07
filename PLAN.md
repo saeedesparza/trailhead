@@ -6,7 +6,7 @@ TCSS 490 Artifact 5 ("The Moonshot"). Solo: Saeed Esparza. Due **Sun Dec 13**. S
 
 My Artifact 2 gym log and Artifact 3 coach, rebuilt as a real multi-user app:
 
-- **Accounts.** Sign in with an email link. Your log follows you across phone, laptop, and a new phone.
+- **Accounts.** Sign in with email + password (optional; the app works fully signed out). Your log follows you across phone, laptop, and a new phone. *(Was "email link": changed Dec 6, see LOG.)*
 - **Works with no signal.** Every tap saves to the phone first and syncs when it's back online. Gym basements have bad signal, so this is the core of the app, not a nice-to-have.
 - **Installable.** It's a PWA, so it goes on the home screen like an app.
 - **Coach built in.** The weekly review from Artifact 3 runs from a button in the app, not from my terminal. It keeps the same rule that code does the math and the model only makes judgement calls.
@@ -59,27 +59,27 @@ Checkpoints are the Week 6–9 portfolio submissions.
 - [x] **M1.2** Port the Today view (start workout, add exercise, add/remove set, prefill, PR badge)
 - [x] **M1.3** Port History + Lifts views
 - [x] **M1.4** Import a `trailhead.v1` export; export a backup. Test it against `coach/sample-export.json` from the old repo
-- [ ] **M1.5** PWA: manifest, icons, service worker. It opens in airplane mode on my phone
+- [x] **M1.5** PWA: manifest, icons, service worker. Verified in Chromium with no network and no server (Dec 6); airplane mode on my phone is part of M1.6
 - [ ] **M1.6** Move my real data over and use it at the gym for the rest of the week
 
 **Done means:** I log a real workout with the phone in airplane mode and nothing is lost.
 
 ### M2 · Accounts + sync. Was due Sun Nov 29 (Week 8). Now due Sun Dec 6 (Week 9 checkpoint)
-- [ ] **M2.1** Create the Supabase project, apply the migration, put keys in `.env`
-- [ ] **M2.2** Email-link sign in / sign out; app still works signed out (local only)
-- [ ] **M2.3** Sync engine (`src/sync/`): push the outbox, pull rows newer than the last sync, merge by LWW. Pure merge function, heavily tested
-- [ ] **M2.4** First sign-in uploads existing local data
-- [ ] **M2.5** RLS test: a second account can't read or write my workouts (run as that user against the real API)
+- [x] **M2.1** Create the Supabase project, apply the migrations (0001–0003), put keys in `.env` and the Pages build variables
+- [x] **M2.2** Email + password sign in / sign out (sign out wipes the device); app still works signed out (local only)
+- [x] **M2.3** Sync engine (`src/sync/`): push the outbox (server-side LWW), pull by server `synced_at`, merge by LWW. Tested on real Postgres
+- [x] **M2.4** First sign-in uploads existing local data
+- [x] **M2.5** RLS test: a second account can't read or write my workouts (`src/sync/live.test.ts`, against the real API)
 
-**Done means:** log offline on my phone, reconnect, and the workout shows up on my laptop.
+**Done means:** log offline on my phone, reconnect, and the workout shows up on my laptop. ✅ Dec 6: `scripts/e2e-live.mjs`, two browsers against the deployed site.
 
 ### M3 · Coach + real users. Was due Sun Dec 6. Now: demo-ready Mon Dec 7, rest by Dec 13
-- [ ] **M3.1** Move `facts` + `check` from `trailhead-gym-log/coach/` into `src/core/coach/` (shared by app tests and the edge function)
-- [ ] **M3.2** Edge function `coach`: load the user's week → facts → Claude API (JSON output) → check → retry once → save to `coach_reviews`. 1 per user per week
-- [ ] **M3.3** Coach screen in the app
+- [x] **M3.1** Move `facts` + `check` from `trailhead-gym-log/coach/` into `src/core/coach/` (shared by app tests and the edge function)
+- [x] **M3.2** Edge function `coach`: load the user's week → facts → Claude API (JSON output) → check → retry once → save to `coach_reviews`. 1 per user per week. Deployed; needs `ANTHROPIC_API_KEY`
+- [x] **M3.3** Coach screen in the app
 - [ ] ~~**M3.4** Friends: invite by email, accept, PR feed~~ **Cut Nov 28** (first in the cut order; moved to Later)
 - [ ] **M3.5** Get 2–3 gym friends using it. Write down what they say in LOG.md and fix the worst issue
-- [ ] **M3.6** Show-and-tell demo script
+- [x] **M3.6** Show-and-tell demo script (`DEMO.md`)
 
 **Done means:** a friend who isn't me signs up on their own phone, logs a workout, and sees my PR.
 
