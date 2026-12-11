@@ -56,6 +56,7 @@ try {
   await page.waitForTimeout(1500);
   check((await page.evaluate(() => window.__marker)) === 'still-here', 'first visit is not reloaded when the service worker takes over');
   check(await page.evaluate(() => !!navigator.serviceWorker.controller), 'service worker controls the page');
+  check(!(await page.locator('#update').isVisible()), 'first visit does not show the "new version" prompt');
 
   const cdp = await context.newCDPSession(page);
   const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');

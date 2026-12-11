@@ -149,6 +149,9 @@ details p { margin: 6px 0; }
   font-size: 0.9rem;
 }
 
+/* `hidden` must win over any display rule below (e.g. .update is display: flex). */
+[hidden] { display: none !important; }
+
 /* ---------- M1.5–M3: header sync pill, update prompt, account, coach ---------- */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .sync-status {
