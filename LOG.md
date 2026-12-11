@@ -100,3 +100,22 @@ Nothing had landed since Nov 28, and M1.5 (Dec 2) and M2 (Dec 6) hadn't started.
 - **Not verified yet:** the coach end to end (waiting on the Anthropic API key), on my actual phone in airplane mode (M1.6), and real friends using it (M3.5).
 
 **Known trade-off:** each sync re-reads the last 2 minutes before its cursor, to cover writes that commit out of order. After a big import that re-reads the import until the next workout moves the cursor past it. It's harmless and costs a few hundred KB at most.
+
+## 2026-12-11 · M4.2–M4.4: banner bug, demo video, wrap-up
+
+**Built**
+- **M4.4 demo video.** `demo/record.mjs` uses Playwright to record a phone and a laptop against the live site with one throwaway account. It time-stamps each caption as it goes (`demo/trailhead-demo.srt`), uses ffmpeg to compose a 1920×1080 side-by-side video with the captions burned in, and fails if ffprobe says the result isn't 60–120 s. Result: `demo/trailhead-demo.mp4`, 84 s, about 1 MB.
+- **M4.3** final portfolio card (in the portfolio repo).
+
+**Bug caught by making the video (M4.2)**
+- Every visitor, including first-timers, saw "A new version of Trailhead is ready. Reload" at the top of the app, and tapping Reload did nothing. Cause: `.update { display: flex }` beat the `hidden` attribute, because an author `display` rule overrides the browser's `[hidden]` style. The service worker logic was fine; the banner was never actually hidden. The Dec 6 e2e only checked that the page wasn't *reloaded*, not what was on screen. Fix: a global `[hidden] { display: none !important; }`. `scripts/e2e-offline.mjs` now checks the banner isn't visible on a first visit. That check fails without the fix and passes with it.
+- Lesson: the recording showed me what the screen really looked like, which the assertions didn't. Watching the video caught a bug that 69 unit tests and two e2e scripts missed.
+
+**Verified**
+- `npm test` 69 pass (8 live tests skipped without LIVE=1), `npm run build` passes, `scripts/e2e-offline.mjs` 15/15 including the new check. Deploy run succeeded and the live CSS has the fix.
+- The demo recording is itself a live end-to-end run. Sign up, phone → laptop sync, offline logging with a queued edit, reconnect and sync, and the delete tombstone reaching the other device all ran against the real Supabase project.
+
+**Not done / not verified**
+- M1.6 (a week of real gym use on my phone) and M3.5 (friends using it): nothing recorded in this log.
+- The coach's model call end to end. The Coach tab and the function are deployed, but this session didn't confirm the Anthropic account has credits, so the video shows the tab and doesn't ask for a review.
+- The demo's throwaway account (`trailhead-demo-…@example.com`) is left in Supabase unless the script is run with `SUPABASE_SECRET_KEY`.

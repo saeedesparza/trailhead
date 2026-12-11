@@ -85,8 +85,9 @@ Checkpoints are the Week 6–9 portfolio submissions.
 
 ### M4 · Ship. Dec 7 – Dec 13
 - [ ] **M4.1** Show and tell (Dec 7)
-- [ ] **M4.2** Fixes from show and tell + friend feedback
-- [ ] **M4.3** Final portfolio card: title, links, reflection
+- [x] **M4.2** Fixes from show and tell + friend feedback *(Dec 11: the "new version" banner showed to everyone; fixed and checked by the offline e2e. No friend feedback was recorded.)*
+- [x] **M4.3** Final portfolio card: title, links, reflection
+- [x] **M4.4** Demo video made by a script (`demo/record.mjs` → `demo/trailhead-demo.mp4`, 60–120 s, captioned)
 
 ## Later (not this quarter unless everything above is done)
 - Friends + PR feed (was M3.4; the `friendships` table stays in the schema)

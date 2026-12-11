@@ -1,0 +1,59 @@
+1
+00:00:00,000 --> 00:00:05,546
+Trailhead: my offline-first workout log (TCSS 490 Artifact 5). Phone on the left, laptop on the right, both on the live site.
+
+2
+00:00:05,546 --> 00:00:09,265
+No account needed to start. Log a workout on the phone: it saves to the phone first.
+
+3
+00:00:09,265 --> 00:00:11,922
+The second set is prefilled from the first. Finish, and it is in History.
+
+4
+00:00:11,922 --> 00:00:20,623
+Make an account on the phone (email + password). The workout from before uploads to it.
+
+5
+00:00:20,623 --> 00:00:26,193
+Sign in with the same account on the laptop...
+
+6
+00:00:26,193 --> 00:00:30,847
+...and the Squat workout from the phone is there.
+
+7
+00:00:30,847 --> 00:00:32,855
+Now the gym basement: the phone loses signal.
+
+8
+00:00:32,855 --> 00:00:41,782
+Logging still works offline. Every edit is saved locally and queued for sync (see the header pill).
+
+9
+00:00:41,782 --> 00:00:44,621
+Back online: the queue drains and the pill goes to Synced.
+
+10
+00:00:44,621 --> 00:00:48,841
+On the laptop, Sync now: the Bench Press workout logged offline shows up.
+
+11
+00:00:48,841 --> 00:00:54,108
+Lifts: best sets and estimated 1-rep max (Epley), computed from the log.
+
+12
+00:00:54,108 --> 00:00:57,946
+Deletes sync too. Delete the Squat workout on the laptop (tap twice to confirm)...
+
+13
+00:00:57,946 --> 00:01:03,374
+...and it is gone from the phone. The server keeps a tombstone, so an old device cannot bring it back.
+
+14
+00:01:03,374 --> 00:01:11,141
+Coach tab: the weekly AI review from Artifact 3 now runs in a server function. Code computes every number and checks the reply before saving it.
+
+15
+00:01:11,141 --> 00:01:17,408
+Built with Claude Code over 5 weeks from PLAN.md + LOG.md. Try it: saeedesparza.github.io/trailhead
